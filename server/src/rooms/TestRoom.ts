@@ -96,6 +96,7 @@ export class TestRoom extends Room<{
 	private pickCards() {
 		// pick first from each player (in another private property)
 		for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
+			// Two-steps making sure that StateView reference is kept
 			playingUser.pickingCard = playingUser.cardHand[0];
 			playingUser.cardHand.shift();
 		}
@@ -107,15 +108,31 @@ export class TestRoom extends Room<{
 		for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
 			let client = this.clients.getById(playerId)!;
 
-			// Push to `publicCards` (which is blocked under `view`)
+			// Push to `publicCards` (which is actually blocked under `view`)
+			// (This is also required for the error)
 			this.state.gameData.publicCards.push(playingUser.pickingCard);
 
-			// Remove the card from user's StateView
+			// Remove the card from user's StateView (now the user has no reference to the card)
 			client.view!.remove(playingUser.pickingCard);
 			
-			// Re-add it (the mistake I've made that led to the '"refId" not found' error)
+			// Here's the mistake I've made while spaghetti-coding like crazy:
+			// Re-add it to the view (this led to the '"refId" not found' client-side error)
 			client.view!.add(playingUser.pickingCard);
 		}
+
+		/* // Alternative way
+		for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
+			let client = this.clients.getById(playerId)!;
+
+			this.state.gameData.publicCards.push(playingUser.pickingCard);
+
+			let card = playingUser.pickingCard;
+
+			client.view!.remove(card);
+
+			client.view!.add(card);
+		}
+		*/
 	}
 
 	private _disposeTimeout = 60;
@@ -149,8 +166,8 @@ export class TestRoom extends Room<{
 		console.error("An error ocurred in", methodName, ":", error);
 	}
 
+	// Some junk from previous attempts
 	/*
-	
 
 	// private _cardsByCardId: Map<string, CardEntity> = new Map();
 
