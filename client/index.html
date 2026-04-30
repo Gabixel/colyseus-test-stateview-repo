@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" style="background-color: #444">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1, user-scalable=no, interactive-widget=overlays-content, viewport-fit=cover"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="color-scheme" content="dark" />
+
+    <style>
+      .hidden {
+        display: none;
+      }
+    </style>
+
+    <!-- <link rel="icon" type="image/svg+xml" href="./favicon.png" /> -->
+  </head>
+
+  <body>
+    <p id="loading">Loading...</p>
+    <div id="app" class="hidden">
+
+      <p>
+        Playing users:
+        <ul id="player-list">
+        
+        </ul>
+      </p>
+      <p>
+        Your cards:
+        <ul id="cards-list">
+
+        </ul>
+      </p>
+      <p>
+        Your pick:
+        <p id="picked-card"></p>
+      </p>
+      <p>
+        Card on the table:
+        <ul id="table-cards">
+
+        </ul>
+      </p>
+      <button type="button" id="server-assign-users">Assign playing-user objects</button>
+      <button type="button" id="server-hand-cards">Hands some cards</button>
+      <button type="button" id="server-pick-cards">Pick cards for everyone</button>
+      <button type="button" id="server-quirky-stuff">Do quirky stuff</button>
+
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
