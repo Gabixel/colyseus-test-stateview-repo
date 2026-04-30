@@ -24,7 +24,7 @@ export class TestRoom extends Room<{
 
 	maxClients = 20;
 
-	// patchRate = 100;
+	patchRate = 500;
 
 	messages = {
 		"*": (client: Client, type: string | number, payload: any) => {
@@ -87,6 +87,8 @@ export class TestRoom extends Room<{
 				playingUser.cardHand.push(card);
 
 				this.clients.getById(playerId)!.view!.add(card);
+
+				// this._cardsByCardId.set(card.cardId, card);
 			}
 		}
 	}
@@ -99,51 +101,21 @@ export class TestRoom extends Room<{
 		}
 	}
 
+	// ----  The issue is here --------|
 	private doQuirkyStuff() {
-		let cardsToPlay: {
-			playerId: string;
-			card: CardEntity;
-		}[] = [];
-
+		
 		for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
-			cardsToPlay.push({
-				playerId,
-				card: playingUser.pickingCard,
-			});
+			let client = this.clients.getById(playerId)!;
 
-			// let client = this.clients.getById(playerId)!;
-			// client.view!.remove(playingUser.pickingCard);
-
-			// // @ts-ignore
-			// playingUser.pickingCard = undefined;
-
+			// Push to `publicCards` (which is blocked under `view`)
 			this.state.gameData.publicCards.push(playingUser.pickingCard);
+
+			// Remove the card from user's StateView
+			client.view!.remove(playingUser.pickingCard);
+			
+			// Re-add it (the mistake I've made that led to the '"refId" not found' error)
+			client.view!.add(playingUser.pickingCard);
 		}
-
-		for (const cardDataToPlay of cardsToPlay) {
-			this.state.gameData.publicCards.push(cardDataToPlay.card);
-			for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
-				// if (playerId === cardDataToPlay.playerId) {
-				// 	// @ts-ignore
-				// 	playingUser.pickingCard = undefined;
-				// }
-
-				let client = this.clients.getById(playerId)!;
-				// client.view!.add(cardDataToPlay.card, -1); // group -1
-				client.view!.add(cardDataToPlay.card);
-			}
-		}
-
-		// // loop again to assign all cards to everyone's state view (with a specific tag)
-		// for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
-		// 	let client = this.clients.getById(playerId)!;
-
-		// 	for (const card of cardsToPlay) {
-		// 		client.view!.add(card, 1);
-		// 	}
-		// }
-
-		// this.state.gameData.publicCards.push(...cardsToPlay)
 	}
 
 	private _disposeTimeout = 60;
@@ -176,6 +148,66 @@ export class TestRoom extends Room<{
 	onUncaughtException(error: RoomException, methodName: RoomMethodName): void {
 		console.error("An error ocurred in", methodName, ":", error);
 	}
+
+	/*
+	
+
+	// private _cardsByCardId: Map<string, CardEntity> = new Map();
+
+	// private doQuirkyStuff() {
+	// 	let cardsToPlay: {
+	// 		playerId: string;
+	// 		card: CardEntity;
+	// 	}[] = [];
+
+	// 	for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
+	// 		// let card = this._cardsByCardId.get(playingUser.pickingCard.cardId)!;
+
+	// 		cardsToPlay.push({
+	// 			playerId,
+	// 			card: playingUser.pickingCard,
+	// 		});
+
+	// 		// let client = this.clients.getById(playerId)!;
+	// 		// client.view!.remove(card);
+
+	// 		this.state.gameData.publicCards.push(playingUser.pickingCard);
+
+	// 		// // @ts-ignore
+	// 		// playingUser.pickingCard = undefined;
+	// 	}
+
+	// 	for (const cardDataToPlay of cardsToPlay) {
+	// 		// this.state.gameData.publicCards.push(cardDataToPlay.card);
+
+	// 		for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
+	// 			let client = this.clients.getById(playerId)!;
+
+	// 			// ---- The bug seems to occur here --------|
+	// 			if (playerId === cardDataToPlay.playerId) {
+	// 				client.view!.remove(cardDataToPlay.card);
+
+	// 				// @ts-ignore
+	// 				// playingUser.pickingCard = undefined;
+	// 			}
+
+	// 			// client.view!.add(cardDataToPlay.card, -1); // group -1
+	// 			client.view!.add(cardDataToPlay.card);
+	// 		}
+	// 	}
+
+	// 	// // loop again to assign all cards to everyone's state view (with a specific tag)
+	// 	// for (const [playerId, playingUser] of this._playingUsersByPlayerId) {
+	// 	// 	let client = this.clients.getById(playerId)!;
+
+	// 	// 	for (const card of cardsToPlay) {
+	// 	// 		client.view!.add(card, 1);
+	// 	// 	}
+	// 	// }
+
+	// 	// this.state.gameData.publicCards.push(...cardsToPlay)
+	// }
+	*/
 }
 
 export default TestRoom;

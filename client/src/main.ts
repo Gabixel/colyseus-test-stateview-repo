@@ -66,7 +66,9 @@ async function connect() {
 				li.innerText += ` (you)`;
 
 				_.listen(newUser, "pickingCard", (card, _oldCard) => {
-					if(card == undefined) {
+					if(card == null) {
+						// console.error(`card is ${typeof newCard}`)
+						pickedCardDom.innerText = "";
 						return;
 					}
 
